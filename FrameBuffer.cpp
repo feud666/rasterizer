@@ -1,14 +1,18 @@
 #include "FrameBuffer.h"
+#include <limits>
 
 FrameBuffer::FrameBuffer(int width, int height)
-    : w(width), h(height), color(width * height), depth(width * height) {}
+    : w(width), h(height), color(width*height), depth(width*height) {}
 
 void FrameBuffer::clear(const Color &bg) {
-    (void)bg;
-    // TODO (B): fill color with bg, depth with std::numeric_limits<double>::infinity()
+    std::fill(color.begin(),color.end(),bg);
+    std::fill(depth.begin(),depth.end(),std::numeric_limits<double>::infinity());
 }
 
 void FrameBuffer::setPixel(int x, int y, double z, const Color &c) {
-    (void)x; (void)y; (void)z; (void)c;
-    // TODO (B): bounds check + depth test, then write
+    if (x<0 || x>=w || y<0 || y>=h) return;
+    int i = index(x,y);
+    if (z < depth[i]) {
+        depth[i]= z; color[i]= c;
+    }
 }
