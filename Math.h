@@ -1,4 +1,3 @@
-// Math.h - shared math types. FULLY IMPLEMENTED (in Math.cpp). Owned by both.
 #ifndef MATH_H
 #define MATH_H
 
@@ -10,16 +9,16 @@ struct Vec3 {
     Vec3(double x_, double y_, double z_) : x(x_), y(y_), z(z_) {}
 
     Vec3 operator+(const Vec3 &o) const { return Vec3(x + o.x, y + o.y, z + o.z); }
-    Vec3 operator-(const Vec3 &o) const { return Vec3(x - o.x, y - o.y, z - o.z); }
+    Vec3 operator-(const Vec3 &o) const { return Vec3(x-o.x, y-o.y, z-o.z); }
     Vec3 operator-() const { return Vec3(-x, -y, -z); }
-    Vec3 operator*(double s) const { return Vec3(x * s, y * s, z * s); }
-    Vec3 operator/(double s) const { return Vec3(x / s, y / s, z / s); }
+    Vec3 operator*(double s) const { return Vec3(x*s, y*s, z*s); }
+    Vec3 operator/(double s) const { return Vec3(x/s, y/s, z/s); }
 };
 
 double dot(const Vec3 &a, const Vec3 &b);
 Vec3 cross(const Vec3 &a, const Vec3 &b);
 double length(const Vec3 &v);
-Vec3 normalize(const Vec3 &v);   // returns v unchanged if its length is ~0
+Vec3 normalize(const Vec3 &v);
 
 struct Vec4 {
     double x, y, z, w;
@@ -30,16 +29,13 @@ struct Vec4 {
     double operator[](int i) const;
     double &operator[](int i);
     Vec3 xyz() const { return Vec3(x, y, z); }
-    // Perspective divide: (x/w, y/w, z/w). Use after projection.
-    Vec3 divideByW() const { return Vec3(x / w, y / w, z / w); }
+    Vec3 divideByW() const { return Vec3(x/w, y/w, z/w); }
 };
 
-// Row-major 4x4 matrix: m[row][col]. Points are column vectors: p' = M * p.
-// So "apply A then B" is the matrix B * A.
 struct Matrix4 {
     double m[4][4];
 
-    Matrix4();                       // zero matrix
+    Matrix4();
     static Matrix4 identity();
 
     Matrix4 operator*(const Matrix4 &o) const;

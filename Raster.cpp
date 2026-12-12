@@ -1,12 +1,86 @@
 #include "Raster.h"
+#include <cmath>
+#include <algorithm>
 
 void drawLine(FrameBuffer &fb, const ScreenVertex &a, const ScreenVertex &b) {
-    (void)fb; (void)a; (void)b;
-    // TODO (B)
+    int x0=(int)std::round(a.x);
+    int y0= (int)std::round(a.y);
+    int x1= (int)std::round(b.x);
+    int y1= (int)std::round(b.y);
+    int dx= std::abs(x1-x0);
+    int dy= std::abs(y1-y0);
+
+
+    int step_x= (x1>=x0) ? 1:-1;
+    int step_y= (y1>= y0) ? 1:-1;
+    int steps= (dx>dy) ? dx: dy;
+
+    int x= x0;
+    int y= y0;
+    int error= 0;
+
+    for (int i= 0; i <= steps; i++) {
+        double t= (steps==0) ? 0.0 : (double)i / steps;
+        Color color= a.color + (b.color-a.color)*t;
+        double z= a.z + (b.z-a.z)*t;
+
+        fb.setPixel(x, y, z, color);
+
+        if (dx>dy) {
+            x += step_x;
+            error += 2*dy;
+            if (error>dx) {
+                y += step_y;
+                error -= 2*dx;
+            }
+
+        }
+         else {
+            y += step_y;
+            error += 2*dx;
+            if (error>dy) {
+                x += step_x;
+                error-= 2*dy;
+            }
+        }
+    }
+}
+
+static double line_value(const ScreenVertex &p, const ScreenVertex &q,
+                         double x, double y) {
+    return x*(p.y-q.y) +    y*(q.x-p.x) + p.x*q.y-p.y*q.x;
 }
 
 void fillTriangle(FrameBuffer &fb, const ScreenVertex &a, const ScreenVertex &b,
                   const ScreenVertex &c) {
-    (void)fb; (void)a; (void)b; (void)c;
-    // TODO (B)
+
+    int min_x= (int)std::floor(std::min({a.x, b.x, c.x}));
+    int max_x= (int)std::ceil(std::max({a.x, b.x, c.x}));
+    int min_y= (int)std::floor(std::min({a.y, b.y, c.y}));
+    int max_y= (int)std::ceil(std::max({a.y, b.y, c.y}));
+
+    if (min_x<0) min_x= 0;
+    if (min_y<0) min_y= 0;
+    if (max_x>fb.width()-1)  max_x= fb.width()-1;
+    if (max_y>fb.height()-1) max_y= fb.height()-1;
+    double full_a= line_value(b, c, a.x, a.y);
+    double full_b= line_value(c, a, b.x, b.y);
+    double full_c= line_value(a, b, c.x, c.y);
+
+    if (full_a==0 || full_b==0 || full_c==0) return;
+
+
+
+    for (int y= min_y; y <= max_y; y++) {
+        for (int x= min_x; x <= max_x; x++) {
+            double alpha= line_value(b,c,x,y) / full_a;
+            double beta= line_value(c,a,x,y) / full_b;
+            double gamma= line_value(a,b,x,y) / full_c;
+            if (alpha >= 0 && beta >= 0 && gamma >= 0) {
+                Color color= a.color*alpha + b.color*beta + c.color*gamma;
+                double z= a.z*alpha + b.z*beta + c.z*gamma;
+                fb.setPixel(x, y, z, color);
+            }
+        }
+    }
 }
