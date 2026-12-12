@@ -34,11 +34,13 @@ static void renderCamera(const Scene &scene, const Camera &cam) {
         for (size_t t=0; t < mesh.triangles.size(); ++t) {
             const Triangle &tri=mesh.triangles[t];
             Vec3 world[3], ndc[3];
+            Vec4 clip[3];
             Color col[3];
             for (int k=0; k < 3; ++k) {
                 const Vertex &v=scene.vertices[tri.v[k]];
                 world[k]=(model*Vec4(v.position, 1.0)).xyz();
-                ndc[k]=(mvp*Vec4(v.position, 1.0)).divideByW();
+                clip[k]=mvp*Vec4(v.position, 1.0);
+                ndc[k]=clip[k].divideByW();
                 col[k]=v.color;
             }
 
@@ -50,10 +52,10 @@ static void renderCamera(const Scene &scene, const Camera &cam) {
             } else {
                 for (int e=0; e < 3; ++e) {
                     int a=e, b=(e + 1) % 3;
-                    Vec3 p0=ndc[a], p1=ndc[b];
+                    Vec4 p0=clip[a], p1=clip[b];
                     Color c0=col[a], c1=col[b];
                     if (clipLine(p0, c0, p1, c1))
-                        drawLine(fb, toScreen(viewport, p0, c0), toScreen(viewport, p1, c1));
+                        drawLine(fb, toScreen(viewport, p0.divideByW(), c0), toScreen(viewport, p1.divideByW(), c1));
                 }
             }
         }

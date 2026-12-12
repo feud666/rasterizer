@@ -1,5 +1,6 @@
 #include "FrameBuffer.h"
 #include <limits>
+#include <algorithm>
 
 FrameBuffer::FrameBuffer(int width, int height)
     : w(width), h(height), color(width*height), depth(width*height) {}

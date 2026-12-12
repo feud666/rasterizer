@@ -7,6 +7,10 @@ void drawLine(FrameBuffer &fb, const ScreenVertex &a, const ScreenVertex &b) {
     int y0= (int)std::round(a.y);
     int x1= (int)std::round(b.x);
     int y1= (int)std::round(b.y);
+    if (x1<x0 || (x1==x0 && y1<y0)) {
+        drawLine(fb, b, a);
+        return;
+    }
     int dx= std::abs(x1-x0);
     int dy= std::abs(y1-y0);
 
@@ -77,8 +81,8 @@ void fillTriangle(FrameBuffer &fb, const ScreenVertex &a, const ScreenVertex &b,
             double beta= line_value(c,a,x,y) / full_b;
             double gamma= line_value(a,b,x,y) / full_c;
             if (alpha >= 0 && beta >= 0 && gamma >= 0) {
-                Color color= a.color*alpha + b.color*beta + c.color*gamma;
-                double z= a.z*alpha + b.z*beta + c.z*gamma;
+                Color color= a.color + (b.color-a.color)*beta + (c.color-a.color)*gamma;
+                double z= a.z + (b.z-a.z)*beta + (c.z-a.z)*gamma;
                 fb.setPixel(x, y, z, color);
             }
         }
