@@ -1,33 +1,25 @@
-# Rasterizer skeleton
+# Software rasterizer
+
+Renders JSON scenes to PPM images with the forward rendering pipeline.
 
 Build: `make`  ->  `./rasterizer scene.json`
 
-## Status and split
+One image per camera is written to the current directory.
 
-| File | Owner | Status |
+## Files
+
+| File | Owner | Contents |
 |---|---|---|
-| Math.h/.cpp | shared | done (Vec3, Vec4, Matrix4) |
-| Scene.h | shared | done (all scene structs) |
-| Parser.h/.cpp | shared | **done** (JSON reader) |
-| PPM.h/.cpp | shared | **done** (P3 writer, clamp + truncate, top row first) |
-| main.cpp | together | pipeline wired |
-| Transforms.h/.cpp | **A** | TODO: translation, scaling, rotation around any axis, modeling matrix, camera, orthographic, perspective, viewport |
-| Culling.h/.cpp | **A** | TODO: backface test |
-| FrameBuffer.h/.cpp | **B** | TODO: clear, depth-tested setPixel |
-| Clipping.h/.cpp | **B** | TODO: Liang-Barsky in NDC (wireframe only) |
-| Raster.h/.cpp | **B** | TODO: midpoint line (all slopes), barycentric triangle fill, color and depth interpolation |
-
-**Person A: geometry, from the scene to screen space.** Everything in
-`Transforms` plus `isBackface`. Test by printing matrices with
-`std::cout << M` and checking a few vertices of `sample.json` by hand.
-
-**Person B: pixels, from screen space to the image.** `FrameBuffer`,
-`clipLine`, `drawLine`, `fillTriangle`. You can test before A is done:
-in a scratch main, make a `FrameBuffer`, draw hand-written `ScreenVertex`
-lines and triangles, and save them with `writePPM`.
-
-Until FrameBuffer::clear is written, the program outputs an all-black image
-of the right size for every camera.
+| main.cpp | shared | runs the pipeline for each camera |
+| Math.h/.cpp | shared | Vec3, Vec4, Matrix4 |
+| Scene.h | shared | scene structs |
+| Parser.h/.cpp | shared | JSON reader |
+| PPM.h/.cpp | shared | P3 image writer |
+| Transforms.h/.cpp | A | modeling, camera, projection and viewport matrices |
+| Culling.h/.cpp | A | backface test |
+| FrameBuffer.h/.cpp | B | color buffer and depth test |
+| Clipping.h/.cpp | B | Liang-Barsky line clipping before the divide by w (wireframe only) |
+| Raster.h/.cpp | B | midpoint lines, barycentric triangle fill |
 
 ## Conventions
 - Column vectors, `p' = M * p`. "Apply A then B" = `B * A`.
