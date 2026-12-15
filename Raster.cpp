@@ -2,18 +2,31 @@
 #include <cmath>
 #include <algorithm>
 
+static int clampToRange(int value, int maxValue) {
+    return std::max(0, std::min(value, maxValue));
+}
+
+static Color blendColor(const Color &from, const Color &to, double t) {
+    return Color(std::fma(to.r - from.r, t, from.r),
+                 std::fma(to.g - from.g, t, from.g),
+                 std::fma(to.b - from.b, t, from.b));
+}
+
 void drawLine(FrameBuffer &fb, const ScreenVertex &a, const ScreenVertex &b) {
-    int x0=(int)std::round(a.x);
-    int y0= (int)std::round(a.y);
-    int x1= (int)std::round(b.x);
-    int y1= (int)std::round(b.y);
-    if (x1<x0 || (x1==x0 && y1<y0)) {
-        drawLine(fb, b, a);
-        return;
-    }
+    int x0= clampToRange((int)std::round(a.x), fb.width()-1);
+    int y0= clampToRange((int)std::round(a.y), fb.height()-1);
+    int x1= clampToRange((int)std::round(b.x), fb.width()-1);
+    int y1= clampToRange((int)std::round(b.y), fb.height()-1);
+
     int dx= std::abs(x1-x0);
     int dy= std::abs(y1-y0);
 
+    bool mostlyHorizontal= dx>=dy;
+    bool wrongDirection= mostlyHorizontal ? x1<x0 : y1<y0;
+    if (wrongDirection) {
+        drawLine(fb, b, a);
+        return;
+    }
 
     int step_x= (x1>=x0) ? 1:-1;
     int step_y= (y1>= y0) ? 1:-1;
@@ -25,7 +38,7 @@ void drawLine(FrameBuffer &fb, const ScreenVertex &a, const ScreenVertex &b) {
 
     for (int i= 0; i <= steps; i++) {
         double t= (steps==0) ? 0.0 : (double)i / steps;
-        Color color= a.color + (b.color-a.color)*t;
+        Color color= blendColor(a.color, b.color, t);
         double z= a.z + (b.z-a.z)*t;
 
         fb.setPixel(x, y, z, color);
