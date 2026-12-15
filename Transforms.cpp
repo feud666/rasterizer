@@ -31,10 +31,10 @@ Matrix4 rotationMatrix(const Rotation &r) {
     double t = 1 - c;
 
     return Matrix4(
-        t*ux*ux + c,     t*ux*uy - s*uz,  t*ux*uz + s*uy,  0,
-        t*ux*uy + s*uz,  t*uy*uy + c,     t*uy*uz - s*ux,  0,
-        t*ux*uz - s*uy,  t*uy*uz + s*ux,  t*uz*uz + c,     0,
-        0,               0,               0,               1
+        t*ux*ux + c,t*ux*uy - s*uz,  t*ux*uz + s*uy,  0,
+        t*ux*uy + s*uz,  t*uy*uy + c,t*uy*uz - s*ux,  0,
+        t*ux*uz - s*uy,t*uy*uz + s*ux, t*uz*uz + c,0,
+        0, 0,0,1
     );
 }
 
@@ -60,14 +60,14 @@ Matrix4 cameraMatrix(const Camera &cam) {
     Vec3 u = normalize(cross(-w, cam.up));
     Vec3 v = normalize(cross(u, -w));
 
-    Matrix4 rotation(
-        u.x, u.y, u.z, 0,
-        v.x, v.y, v.z, 0,
-        w.x, w.y, w.z, 0,
-        0,   0,   0,   1
-    );
 
-    return rotation * translationMatrix(Translation(-cam.position));
+
+    return  Matrix4(
+        u.x,u.y,u.z,0,
+        v.x,v.y,v.z,0,
+        w.x,w.y,w.z,0,
+        0,0,0,1
+    ) * translationMatrix(Translation(-cam.position));
 }
 
 Matrix4 orthographicMatrix(const Camera &cam) {
@@ -93,7 +93,7 @@ Matrix4 perspectiveMatrix(const Camera &cam) {
     auto f = cam.far;
     auto n = cam.near;
 
-    return Matrix4(
+    return orthographicMatrix(cam) *Matrix4(
                     n,0,0,0,
                     0,n,0,0,
                     0,0,f+n,f*n,
