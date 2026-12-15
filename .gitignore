@@ -2,3 +2,4 @@ inputs.zip
 outputs.zip
 HW2.pdf
 rasterizer
+*.o
