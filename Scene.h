@@ -34,8 +34,18 @@ struct Camera {
     std::string outputName;
 };
 
-struct Translation { Vec3 value; };            // tx, ty, tz
-struct Scaling     { Vec3 value; };            // sx, sy, sz
+struct Translation {  // tx, ty, tz
+    Vec3 value;
+    Translation() {}
+    Translation(double x, double y, double z) : value(x, y, z) {}
+    explicit Translation(const Vec3 &v) : value(v) {}
+};
+struct Scaling {  // sx, sy, sz
+    Vec3 value;
+    Scaling() {}
+    Scaling(double x, double y, double z) : value(x, y, z) {}
+    explicit Scaling(const Vec3 &v) : value(v) {}
+};
 struct Rotation    { double angle; Vec3 axis; }; // degrees, CCW around axis through origin
 
 struct Triangle { int v[3]; };  // 0-based indices into Scene::vertices (convert from 1-based ids!)
