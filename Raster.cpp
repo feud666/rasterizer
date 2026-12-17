@@ -1,6 +1,8 @@
 #include "Raster.h"
 #include <cmath>
 #include <algorithm>
+#include <cstdio>
+
 
 static int clampToRange(int value, int maxValue) {
     return std::max(0, std::min(value, maxValue));
@@ -79,6 +81,9 @@ void fillTriangle(FrameBuffer &fb, const ScreenVertex &a, const ScreenVertex &b,
     double full_a= line_value(b, c, a.x, a.y);
     double full_b= line_value(c, a, b.x, b.y);
     double full_c= line_value(a, b, c.x, c.y);
+    //printf("a=(%.2f,%.2f,%.3f) b=(%.2f,%.2f,%.3f) c=(%.2f,%.2f,%.3f)\n", a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+    //printf("box x=[%d,%d] y=[%d,%d] full=(%.3f,%.3f,%.3f)\n", min_x, max_x, min_y, max_y, full_a, full_b, full_c);
+
 
     if (full_a==0 || full_b==0 || full_c==0) return;
 
@@ -89,6 +94,9 @@ void fillTriangle(FrameBuffer &fb, const ScreenVertex &a, const ScreenVertex &b,
             double alpha= line_value(b,c,x,y) / full_a;
             double beta= line_value(c,a,x,y) / full_b;
             double gamma= line_value(a,b,x,y) / full_c;
+//
+//            if (x==200 && y==150) printf("alpha=%.3f beta=%.3f gamma=%.3f sum=%.3f\n", alpha, beta, gamma, alpha+beta+gamma);
+//
             if (alpha >= 0 && beta >= 0 && gamma >= 0) {
                 Color color= a.color + (b.color-a.color)*beta + (c.color-a.color)*gamma;
                 double z= a.z + (b.z-a.z)*beta + (c.z-a.z)*gamma;
