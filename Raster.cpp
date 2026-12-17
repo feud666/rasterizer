@@ -6,12 +6,6 @@ static int clampToRange(int value, int maxValue) {
     return std::max(0, std::min(value, maxValue));
 }
 
-static Color blendColor(const Color &from, const Color &to, double t) {
-    return Color(std::fma(to.r - from.r, t, from.r),
-                 std::fma(to.g - from.g, t, from.g),
-                 std::fma(to.b - from.b, t, from.b));
-}
-
 void drawLine(FrameBuffer &fb, const ScreenVertex &a, const ScreenVertex &b) {
     int x0= clampToRange((int)std::round(a.x), fb.width()-1);
     int y0= clampToRange((int)std::round(a.y), fb.height()-1);
@@ -38,7 +32,9 @@ void drawLine(FrameBuffer &fb, const ScreenVertex &a, const ScreenVertex &b) {
 
     for (int i= 0; i <= steps; i++) {
         double t= (steps==0) ? 0.0 : (double)i / steps;
-        Color color= blendColor(a.color, b.color, t);
+        Color color(std::fma(b.color.r - a.color.r, t, a.color.r),
+                    std::fma(b.color.g - a.color.g, t, a.color.g),
+                    std::fma(b.color.b - a.color.b, t, a.color.b));
         double z= a.z + (b.z-a.z)*t;
 
         fb.setPixel(x, y, z, color);

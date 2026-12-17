@@ -28,7 +28,7 @@ Matrix4 rotationMatrix(const Rotation &r) {
 
     double c = std::cos(theta);
     double s = std::sin(theta);
-    double t = 1 - c;
+    double t = 1-c;
 
     return Matrix4(
         t*ux*ux + c,t*ux*uy - s*uz,  t*ux*uz + s*uy,  0,
@@ -56,8 +56,10 @@ Matrix4 modelingMatrix(const Scene &scene, const Instance &inst) {
 
 Matrix4 cameraMatrix(const Camera &cam) {
 
-    Vec3 w = -normalize(cam.gaze);
-    Vec3 u = normalize(cross(-w, cam.up));
+    Vec3 w = -normalize( cam.gaze);
+
+    Vec3 u = normalize(cross(-w,  cam.up));
+
     Vec3 v = normalize(cross(u, -w));
 
 
@@ -73,8 +75,11 @@ Matrix4 cameraMatrix(const Camera &cam) {
 Matrix4 orthographicMatrix(const Camera &cam) {
     auto r = cam.right;
     auto l = cam.left;
+
     auto b = cam.bottom;
     auto t = cam.top;
+    
+    
     auto f = cam.far;
     auto n = cam.near;
 

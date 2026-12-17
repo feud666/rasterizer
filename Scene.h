@@ -1,14 +1,12 @@
-// Scene.h - shared scene structs, filled by the parser (Person A),
-// read by everyone. Agree on this file before splitting up.
 #ifndef SCENE_H
 #define SCENE_H
 
+#include <ostream>
 #include <string>
 #include <vector>
 #include "Math.h"
 
-// Colors are kept as doubles during interpolation; clamp + truncate only
-// when writing the PPM.
+
 struct Color {
     double r, g, b;
     Color() : r(0), g(0), b(0) {}
@@ -33,22 +31,22 @@ struct Camera {
     int horRes, verRes;
     std::string outputName;
 };
-
-struct Translation {  // tx, ty, tz
+// ezgi kanka buraya constructor ekledim bakarsın
+struct Translation {  
     Vec3 value;
     Translation() {}
     Translation(double x, double y, double z) : value(x, y, z) {}
     explicit Translation(const Vec3 &v) : value(v) {}
 };
-struct Scaling {  // sx, sy, sz
+struct Scaling {  
     Vec3 value;
     Scaling() {}
     Scaling(double x, double y, double z) : value(x, y, z) {}
     explicit Scaling(const Vec3 &v) : value(v) {}
 };
-struct Rotation    { double angle; Vec3 axis; }; // degrees, CCW around axis through origin
+struct Rotation    { double angle; Vec3 axis; };
 
-struct Triangle { int v[3]; };  // 0-based indices into Scene::vertices (convert from 1-based ids!)
+struct Triangle { int v[3]; };  
 
 struct Mesh {
     int id;
@@ -59,16 +57,16 @@ enum TransformType { TRANSLATION, SCALING, ROTATION };
 
 struct TransformRef {
     TransformType type;
-    int index;  // 0-based index into the matching Scene list (id - 1)
+    int index;  
 };
 
 enum RenderMode { WIREFRAME, SOLID };
 
 struct Instance {
     int id;
-    int meshIndex;  // 0-based (meshId - 1)
+    int meshIndex;  
     RenderMode mode;
-    std::vector<TransformRef> transformations;  // apply in this order
+    std::vector<TransformRef> transformations;  
 };
 
 struct Scene {
@@ -85,8 +83,7 @@ struct Scene {
     Scene() : cullingEnabled(false) {}
 };
 
-// A vertex after the viewport transform: x, y in pixel units,
-// z = depth (smaller is closer), plus its color.
+
 struct ScreenVertex {
     double x, y, z;
     Color color;
